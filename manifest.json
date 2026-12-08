@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Freshchat - Estou Ajudando",
+  "version": "1.0.0",
+  "description": "Marca os atendimentos do Freshchat em que você está ajudando e destaca eles na lista lateral.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "*://*.freshchat.com/*",
+    "*://*.myfreshworks.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["*://*.freshchat.com/*", "*://*.myfreshworks.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Estou Ajudando",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "toggle-helping": {
+      "suggested_key": { "default": "Alt+Shift+A" },
+      "description": "Marcar/desmarcar o atendimento aberto"
+    }
+  }
+}
