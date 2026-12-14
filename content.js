@@ -2,6 +2,7 @@
 // Guarda os atendimentos marcados em chrome.storage.local (persiste entre abas, reloads e reinícios).
 (() => {
   const COLORS = { amarelo: '#f5b400', azul: '#2f80ed' };
+  const REPLIED_COLOR = '#e5484d';
   const INK = { amarelo: '#3a2a00', azul: '#ffffff' };
   let marks = {};       // { convId: { id, url, name, at } }
   let names = {};        // { convId: nomeDoClienteNaLista } — aprendido quando você clica num item da lista
@@ -185,6 +186,20 @@
     return found;
   }
 
+  // Barrinha colorida que o Freshchat põe abaixo do horário quando o cliente respondeu
+  function hasWaitBar(it) {
+    const cr = it.getBoundingClientRect();
+    for (const el of it.querySelectorAll('*')) {
+      if (el.closest('.fhh-badge')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 12 || r.width > 80 || r.height < 2 || r.height > 8) continue;
+      if (r.left < cr.left + cr.width / 2 || r.top > cr.top + cr.height * 0.6) continue;
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(bg)) return true;
+    }
+    return false;
+  }
+
   function renderBadges() {
     const color = COLORS[cfg.color] || COLORS.amarelo;
     const wanted = new Set();
@@ -195,7 +210,10 @@
     });
     wanted.forEach(it => {
       it.classList.add('fhh-marked');
-      it.style.setProperty('--fhh-color', color);
+      // Cliente respondeu (Freshchat mostra a barrinha de espera) -> vermelho
+      const replied = hasWaitBar(it);
+      it.classList.toggle('fhh-replied', replied);
+      it.style.setProperty('--fhh-color', replied ? REPLIED_COLOR : color);
       let b = it.querySelector(':scope > .fhh-badge');
       if (!b) {
         b = document.createElement('span');
@@ -249,4 +267,5 @@
   const observe = () => obs.observe(document.body, { childList: true, subtree: true });
   observe();
   window.addEventListener('resize', render);
+  setInterval(render, 2000); // a barrinha de "cliente respondeu" pode mudar sem alterar a estrutura da página
 })();

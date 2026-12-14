@@ -75,8 +75,8 @@
   position: relative !important;
   box-shadow: inset 5px 0 0 var(--fhh-color) !important;
   background-image: linear-gradient(90deg,
-    color-mix(in srgb, var(--fhh-color) 45%, transparent),
-    color-mix(in srgb, var(--fhh-color) 14%, transparent) 100%) !important;
+    color-mix(in srgb, var(--fhh-color) 34%, transparent),
+    color-mix(in srgb, var(--fhh-color) 10%, transparent) 100%) !important;
 }
 .fhh-badge {
   position: absolute;
